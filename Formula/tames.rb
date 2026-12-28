@@ -1,13 +1,14 @@
 class Tames < Formula
-  desc "Play Game Boy Advance games in a terminal"
+  desc "Play Game Boy, Game Boy Color and Game Boy Advance games in a terminal"
   homepage "https://github.com/nafisk/Tames"
-  url "https://github.com/nafisk/Tames/archive/b3c776d32d9a879599ae7ddc59bb69fa626b3d71.tar.gz"
-  version "0.1.0-preview.3"
-  sha256 "02585b6e739c1c40bfdadae736a907937ae8a208526d5c2bf2f51ad2b5444700"
+  url "https://github.com/nafisk/Tames/releases/download/v0.1.0/tames-0.1.0.tar.gz"
+  sha256 "bbb1196f9219e81b4b3798db598ac253fb94e6a8221e496041ce33f858f13311"
 
   depends_on "cmake" => :build
   depends_on arch: :arm64
   depends_on :macos
+
+  preserve_rpath
 
   resource "node-runtime" do
     url "https://nodejs.org/dist/v26.13.0/node-v26.13.0-darwin-arm64.tar.gz"
@@ -19,44 +20,30 @@ class Tames < Formula
   end
 
   def install
-    runtime = buildpath/"node-runtime"
-    resource("node-runtime").stage runtime
-    ENV.prepend_path "PATH", runtime/"bin"
-    system "npm", "ci", "--ignore-scripts", "--no-audit", "--no-fund", "--no-bin-links"
-    system "node", "--experimental-ffi", "scripts/inputs.mjs"
+    runtime = resource("node-runtime")
+    runtime.stage buildpath/"tools"
+    ENV.prepend_path "PATH", buildpath/"tools/bin"
+    ENV["TAMES_NODE_ARCHIVE"] = runtime.cached_download.to_s
+    ENV["HOME"] = (buildpath/"build-home").to_s
+    (buildpath/"build-home/Developer").mkpath
+    (buildpath/"build-home/Developer/termgba-mgba").make_symlink resource("mgba").cached_download
+    system "npm", "ci", "--ignore-scripts", "--no-audit", "--no-fund"
+    # Build with the same Apple tools as the verified Game Boy archive.
+    ENV["PATH"] = "#{buildpath}/tools/bin:#{formula_opt_bin("cmake")}:/usr/bin:/bin:/usr/sbin:/sbin"
+    system "/usr/bin/env", "-i", "HOME=#{buildpath}/build-home", "PATH=#{ENV["PATH"]}", "sh", "build-core.sh"
+    system "node", "scripts/distribution/bundle.mjs", libexec
+    bin.install_symlink libexec/"tames"
+  end
 
-    # Only GBA is enabled in this preview. Use the upstream audio and GBA builders.
-    mgba = resource("mgba").cached_download
-    system "node", "scripts/build.mjs", "--audio"
-    system "node", "--experimental-ffi", "--input-type=module", "-e", <<~JS, mgba
-      import {prepareCandidateCore} from "./scripts/build.mjs"
-      import {inspectStage} from "./src/app/probe.mjs"
-      import {mkdirSync, renameSync} from "node:fs"
-      const root = process.cwd() + "/.native"
-      const stage = root + "/build.homebrew"
-      process.umask(0o077)
-      mkdirSync(stage)
-      prepareCandidateCore(process.argv[1], stage, root)
-      await inspectStage("build.homebrew")
-      renameSync(stage + "/bridge.dylib", root + "/bridge.dylib")
-    JS
-    %w[tty-probe legacy-owner].each do |tool|
-      system ENV.cc, "-std=c11", "-O2", "native/macos/#{tool}.c", "-o", ".native/#{tool}"
-    end
-
-    libexec.install "terminal.mjs", "src", "node_modules", "package.json", "package-lock.json", ".node-version"
-    libexec.install runtime/"bin/node", runtime/"LICENSE" => "NODE-LICENSE"
-    libexec.install mgba/"LICENSE" => "MGBA-LICENSE"
-    (libexec/".native").install Dir[".native/{bridge.dylib,audio.dylib,tty-probe,legacy-owner,audio-probe}"]
-    (bin/"tames").write <<~SH
-      #!/bin/sh
-      exec "#{libexec}/node" --experimental-ffi "#{libexec}/terminal.mjs" "$@"
-    SH
-    chmod 0700, libexec/".native"
+  post_install_steps do
+    # Restore private directory permissions after Homebrew normalizes a keg.
+    set_permissions ".native", "0700", base: :libexec, recursive: false
   end
 
   test do
     report = JSON.parse(shell_output("#{bin}/tames doctor --json"))
-    assert_equal "ready", report.fetch("builds").fetch("gba").fetch("status")
+    %w[gba gbc gb].each do |system|
+      assert_equal "ready", report.fetch("builds").fetch(system).fetch("status")
+    end
   end
 end
