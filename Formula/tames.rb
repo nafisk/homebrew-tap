@@ -1,9 +1,9 @@
 class Tames < Formula
   desc "Play Game Boy Advance games in a terminal"
   homepage "https://github.com/nafisk/Tames"
-  url "https://github.com/nafisk/Tames/archive/d1da4e15e7ff3675265ff18f066d66436221abf0.tar.gz"
-  version "0.1.0-preview.1"
-  sha256 "5ddf36ad2d3469e05c503421669cf2303fd5495d61e09657dfd3f68c66a4344a"
+  url "https://github.com/nafisk/Tames/archive/4cdd5a2d6fa1cd7f5eb98f108a7291ae687ec99d.tar.gz"
+  version "0.1.0-preview.2"
+  sha256 "a01dad6a135f3cc024c40dd712f8df78b236980cab8346c5c52e39be6788b72f"
 
   depends_on "cmake" => :build
   depends_on arch: :arm64

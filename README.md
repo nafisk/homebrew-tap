@@ -1,6 +1,6 @@
 # Tames for Homebrew
 
-Play Game Boy Advance games in a terminal on Apple silicon. This preview builds the [public Tames player](https://github.com/nafisk/Tames/tree/d1da4e15e7ff3675265ff18f066d66436221abf0) from source. Bring your own GBA game.
+Play Game Boy Advance games in a terminal on Apple silicon. This preview builds the [public Tames player](https://github.com/nafisk/Tames/tree/4cdd5a2d6fa1cd7f5eb98f108a7291ae687ec99d) from source. Bring your own GBA game.
 
 ## Install and play
 
@@ -27,4 +27,4 @@ Uninstalling keeps your games, settings and saves. [Back up your progress](https
 
 ## Build inputs
 
-The [formula](Formula/tames.rb) pins the player, [mGBA](https://github.com/libretro/mgba/tree/0756cfb071bf1031b60777cfa02efa360a015c32) and Node. It uses the project's npm lockfile and [GBA build scripts](https://github.com/nafisk/Tames/tree/d1da4e15e7ff3675265ff18f066d66436221abf0/scripts). Runtime notices are in `libexec` under `brew --prefix nafisk/tap/tames`.
+The [formula](Formula/tames.rb) pins the player, [mGBA](https://github.com/libretro/mgba/tree/0756cfb071bf1031b60777cfa02efa360a015c32) and Node. It uses the project's npm lockfile and [GBA build scripts](https://github.com/nafisk/Tames/tree/4cdd5a2d6fa1cd7f5eb98f108a7291ae687ec99d/scripts). Runtime notices are in `libexec` under `brew --prefix nafisk/tap/tames`.
