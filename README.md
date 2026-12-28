@@ -1,6 +1,6 @@
 # Tames for Homebrew
 
-Play Game Boy Advance games in a terminal on Apple silicon. This preview builds the [public Tames player](https://github.com/nafisk/Tames/tree/b3c776d32d9a879599ae7ddc59bb69fa626b3d71) from source. Bring your own GBA game.
+Play Game Boy Advance, Game Boy Color and Game Boy games in a terminal on Apple silicon. The formula builds [Tames 0.1.0](https://github.com/nafisk/Tames/releases/tag/v0.1.0) from source. Bring your own games.
 
 ## Install and play
 
@@ -12,9 +12,9 @@ tames doctor
 tames
 ```
 
-If you tapped this repository before the preview appeared, run `brew update` first.
+If Homebrew asks you to trust the formula, review [tames.rb](Formula/tames.rb) and run `brew trust --formula nafisk/tap/tames` before installing again.
 
-For a quick check without a game file, run `tames --test-rom`. To add your own game, run `tames library`, press **A** and paste the path to a local GBA file. Press **Ctrl+D** during play to save and detach. Use `tames --resume` to continue.
+For a quick check without a game file, run `tames --test-rom`. To add your own game, open **Select console**, choose the handheld, press **A** and paste the path to a local `.gba`, `.gbc` or `.gb` file. Press **Ctrl+D** during play to save and detach. Use `tames --resume` to continue.
 
 ## Upgrade or remove
 
@@ -27,4 +27,4 @@ Uninstalling keeps your games, settings and saves. [Back up your progress](https
 
 ## Build inputs
 
-The [formula](Formula/tames.rb) pins the player, [mGBA](https://github.com/libretro/mgba/tree/0756cfb071bf1031b60777cfa02efa360a015c32) and Node. It uses the project's npm lockfile and [GBA build scripts](https://github.com/nafisk/Tames/tree/b3c776d32d9a879599ae7ddc59bb69fa626b3d71/scripts). Runtime notices are in `libexec` under `brew --prefix nafisk/tap/tames`.
+The [formula](Formula/tames.rb) pins the player, [mGBA](https://github.com/libretro/mgba/tree/0756cfb071bf1031b60777cfa02efa360a015c32) and Node. It uses the project's npm lockfile and [build scripts](https://github.com/nafisk/Tames/tree/v0.1.0/scripts). Runtime notices are in `libexec` under `brew --prefix nafisk/tap/tames`.
